@@ -52,3 +52,15 @@ All selected footage and images are read locally in the browser. Use only people
 - MediaRecorder: https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder
 
 The MediaPipe Tasks Vision runtime and models are loaded from their public CDN/model locations on first use.
+
+## Phone test checklist
+
+- [ ] App opens from its GitHub Pages URL in Chrome.
+- [ ] Add to Home screen creates a Reality Swap Studio icon.
+- [ ] A short local video appears in the preview.
+- [ ] Face engine loads and tracks a front-facing face during playback.
+- [ ] A permission-confirmed image follows the tracked face.
+- [ ] A custom background plus person cut-out renders without freezing.
+- [ ] Export downloads a playable file and includes source audio.
+
+Report the phone model, Android version, Chrome version, selected clip length, and any on-screen error when testing fails.
