@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="A lightweight, on-device video compositing studio for personal footage.">
+  <title>Reality Swap Studio</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brandmark" aria-hidden="true">RS</div>
+    <div class="brandcopy">
+      <h1>Reality Swap Studio</h1>
+      <p>Lightweight video lab · on-device processing</p>
+    </div>
+    <span class="version">ALPHA 0.1</span>
+  </header>
+
+  <main class="shell">
+    <section class="intro card">
+      <div>
+        <p class="eyebrow">YOUR PERSONAL VIDEO STUDIO</p>
+        <h2>Make a new scene from your footage.</h2>
+        <p class="subtle">Choose a video, add a permitted face image, select a backdrop and preview the composition.</p>
+      </div>
+      <div class="privacy-note">
+        <span class="privacy-dot"></span>
+        <span>Your photos and videos are processed in this browser. They are not uploaded by this app.</span>
+      </div>
+    </section>
+
+    <section class="card step-card">
+      <div class="section-heading">
+        <span class="step-number">1</span>
+        <div>
+          <h2>Choose your video</h2>
+          <p class="subtle">Use a short clip with one clearly visible face.</p>
+        </div>
+      </div>
+      <label class="file-button" for="videoInput">
+        <span class="file-icon">▶</span>
+        <span><strong>Select video</strong><small>MP4, WebM or a phone video</small></span>
+      </label>
+      <input id="videoInput" class="hidden-input" type="file" accept="video/*">
+      <p id="videoName" class="file-name">No video selected</p>
+    </section>
+
+    <section class="card step-card">
+      <div class="section-heading">
+        <span class="step-number">2</span>
+        <div>
+          <h2>Add a face or character image</h2>
+          <p class="subtle">A front-facing close-up works best. Transparent PNG head artwork is also supported.</p>
+        </div>
+      </div>
+      <label class="file-button" for="faceInput">
+        <span class="file-icon">＋</span>
+        <span><strong>Select face image</strong><small>JPG, PNG or WebP</small></span>
+      </label>
+      <input id="faceInput" class="hidden-input" type="file" accept="image/jpeg,image/png,image/webp">
+      <p id="faceName" class="file-name">No face image selected</p>
+      <div class="control-row">
+        <label class="field-label" for="assetMode">Image type</label>
+        <select id="assetMode" class="select-control">
+          <option value="photo">Photo face — oval crop</option>
+          <option value="head">Transparent character head PNG</option>
+        </select>
+      </div>
+      <div class="slider-row">
+        <label for="faceScale">Face size <output id="faceScaleValue">100%</output></label>
+        <input id="faceScale" type="range" min="75" max="130" value="100">
+      </div>
+      <div class="slider-row">
+        <label for="faceVertical">Vertical position <output id="faceVerticalValue">0</output></label>
+        <input id="faceVertical" type="range" min="-20" max="20" value="0">
+      </div>
+    </section>
+
+    <section class="card step-card">
+      <div class="section-heading">
+        <span class="step-number">3</span>
+        <div>
+          <h2>Choose a background</h2>
+          <p class="subtle">Keep the original scene or place the person over a new background.</p>
+        </div>
+      </div>
+      <div class="control-row">
+        <label class="field-label" for="backdrop">Background</label>
+        <select id="backdrop" class="select-control">
+          <option value="original">Keep original</option>
+          <option value="studio">Soft grey studio</option>
+          <option value="midnight">Midnight blue</option>
+          <option value="sunset">Warm sunset</option>
+          <option value="forest">Forest green</option>
+          <option value="custom">My background photo</option>
+        </select>
+      </div>
+      <label class="file-button secondary-file" for="backgroundInput">
+        <span class="file-icon">▧</span>
+        <span><strong>Import background image</strong><small>Choose a photo from your phone</small></span>
+      </label>
+      <input id="backgroundInput" class="hidden-input" type="file" accept="image/*">
+      <p id="backgroundName" class="file-name">No custom background selected</p>
+      <div class="control-row">
+        <label class="field-label" for="look">Colour look</label>
+        <select id="look" class="select-control">
+          <option value="none">Natural</option>
+          <option value="warm">Warm cinematic</option>
+          <option value="cool">Cool cinematic</option>
+          <option value="soft">Soft / slightly blurred</option>
+          <option value="mono">Black and white</option>
+        </select>
+      </div>
+      <p class="hint">Background replacement uses an optional person-segmentation model. The first model download needs internet.</p>
+    </section>
+
+    <section class="card preview-card">
+      <div class="section-heading">
+        <span class="step-number">4</span>
+        <div>
+          <h2>Preview and export</h2>
+          <p class="subtle">Start with a short clip. Lite mode limits processing to protect phone memory.</p>
+        </div>
+      </div>
+      <div class="preview-frame">
+        <canvas id="previewCanvas" width="640" height="360" aria-label="Video composition preview"></canvas>
+        <div id="emptyPreview" class="empty-preview">
+          <div class="empty-symbol">▶</div>
+          <strong>Your video preview appears here</strong>
+          <span>Select a video to begin.</span>
+        </div>
+        <span class="edited-label">EDITED MEDIA</span>
+      </div>
+      <video id="sourceVideo" playsinline webkit-playsinline preload="metadata"></video>
+      <div class="status-line">
+        <span id="statusDot" class="status-dot"></span>
+        <span id="statusText" role="status" aria-live="polite">Ready. Select a video to begin.</span>
+      </div>
+      <div class="button-row">
+        <button id="loadModels" class="button button-secondary" type="button" disabled>Load face engine</button>
+        <button id="playPreview" class="button button-primary" type="button" disabled>▶ Preview</button>
+      </div>
+      <div class="button-row">
+        <button id="exportVideo" class="button button-export" type="button" disabled>Export edited video</button>
+      </div>
+      <div class="consent-row">
+        <input id="permissionCheck" type="checkbox">
+        <label for="permissionCheck">I own this footage and image, or have permission to edit and use them.</label>
+      </div>
+      <p class="hint warning">Prototype limitation: V1 aligns and blends an image over tracked facial landmarks. It is not yet a neural face-swap model, so large head turns may look imperfect. The exported video is marked as edited media.</p>
+    </section>
+
+    <section class="card info-card">
+      <h2>Designed for lighter phones</h2>
+      <div class="info-grid">
+        <div><strong>480p</strong><span>Preview target</span></div>
+        <div><strong>12 FPS</strong><span>Export target</span></div>
+        <div><strong>1 face</strong><span>First version</span></div>
+      </div>
+      <p class="subtle">This is an experimental browser app. Actual speed and export support depend on your phone and Chrome version.</p>
+    </section>
+
+    <footer>
+      <p>Reality Swap Studio · Alpha 0.1</p>
+      <p>Use only images and footage you own or are authorised to edit. Do not present edited footage as unaltered reality.</p>
+    </footer>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
