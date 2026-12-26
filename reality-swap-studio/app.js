@@ -509,12 +509,19 @@ async function exportVideo() {
     setStatus("Preparing the audio and video recorder…", "busy");
     const audioDestination = await ensureAudioGraph();
     await state.audioContext.resume();
-    if (ui.sourceVideo.ended || ui.sourceVideo.currentTime >= ui.sourceVideo.duration) {
-      ui.sourceVideo.currentTime = 0;
-      await new Promise(resolve => ui.sourceVideo.addEventListener("seeked", resolve, { once: true }));
-    } else {
-      ui.sourceVideo.currentTime = 0;
-      await new Promise(resolve => ui.sourceVideo.addEventListener("seeked", resolve, { once: true }));
+    if (ui.sourceVideo.currentTime > 0.02) {
+      await new Promise(resolve => {
+        let completed = false;
+        const finish = () => {
+          if (completed) return;
+          completed = true;
+          clearTimeout(fallbackTimer);
+          resolve();
+        };
+        const fallbackTimer = setTimeout(finish, 2000);
+        ui.sourceVideo.addEventListener("seeked", finish, { once: true });
+        ui.sourceVideo.currentTime = 0;
+      });
     }
     state.landmarks = null;
     state.maskReady = false;
